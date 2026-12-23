@@ -30,8 +30,8 @@ Static only. Nothing leaves the browser; no analytics, no cookies. Preferences (
 | `src/core/` | Pure logic, unit-tested: `format`, `quality` (tiers), `rooms` (boxes, entries, fly limit), `plan` (world <-> plan pixels), `time` (daylight curve), `facts` |
 | `src/state/store.ts` | zustand store: tier, time, lamps, mode, variant, tool, UI panels |
 | `src/features/scene/` | Manifest/URLs, GLB + lightmap loading, the lightmap shader patch, light rig, sky, reflections, runtime registry |
-| `src/features/player/` | Capsule walker and flyer, collision against static and moving BVHs, keyboard/touch input |
-| `src/features/interact/` | Crosshair/tap targeting and the open/close animations |
+| `src/features/player/` | Capsule walker and flyer, collision against static and moving BVHs; `Pointer` (drag = look, tap = use/walk), keyboard, `travel` (room jumps) |
+| `src/features/interact/` | Targeting under the pointer, markers on nearby objects, open/close animations |
 | `src/features/measure/`, `photo/`, `audio/`, `quality/`, `hud/` | Tools, sound, adaptive quality, all DOM UI |
 | `public/audio/` | CC0 sounds (`CREDITS.md`) |
 
@@ -65,6 +65,11 @@ Coordinates: Blender Z-up metres -> glTF Y-up (x, z, -y). Rooms (`src/core/rooms
 ## Failure and loading states
 
 - No JavaScript: poster plus a message. No WebGL2: message on the poster, the render stays visible.
-- Load progress on the poster; failure: message and the button re-enabled.
+- Load progress on the poster button; failure: message and the button re-enabled.
 - The old house (before/after) loads in the background with a status chip; the current view stays until it is
-  ready. Changing the quality tier in the menu reloads the house (status chip while loading).
+  ready. Changing the quality tier loads the other files in the background; the current picture stays until then.
+
+## Frame loop (2026-12-23)
+Player, interaction and lights run every frame; `LightMix` refreshes the combined lightmap when a lamp level or the time
+changed; `Adaptive` then draws, but only when `needsFrame()` sees a difference from the last drawn picture. The speed
+monitor counts only frames that were really drawn.

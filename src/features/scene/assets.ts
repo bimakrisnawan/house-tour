@@ -20,12 +20,15 @@ export const TIER_ASSETS: Record<Tier, { glb: 'lo' | 'md' | 'hi'; lm: '1k' | '2k
   3: { glb: 'hi', lm: '4k' }, // desktop only (startTier caps phones at tinggi)
 };
 
-export const glbUrl = (v: VariantId, t: Tier) => `/assets/${v}/${TIER_ASSETS[t].glb}.glb`;
-export const lmUrl = (v: VariantId, t: Tier, file: string) => `/assets/${v}/lm/${TIER_ASSETS[t].lm}/${file.replace(/\.png$/, '.webp')}`;
+// /assets is cached for a year (vercel.json): raise this whenever a file changes under the same name.
+export const ASSET_VERSION = 3;
+export const asset = (path: string) => `/assets/${path}?v=${ASSET_VERSION}`;
+export const glbUrl = (v: VariantId, t: Tier) => asset(`${v}/${TIER_ASSETS[t].glb}.glb`);
+export const lmUrl = (v: VariantId, t: Tier, file: string) => asset(`${v}/lm/${TIER_ASSETS[t].lm}/${file.replace(/\.png$/, '.webp')}`);
 
 let manifest: Promise<SceneManifest> | null = null;
 export const loadManifest = () =>
-  (manifest ??= fetch('/assets/scene.json').then((r) => {
+  (manifest ??= fetch(asset('scene.json')).then((r) => {
     if (!r.ok) throw new Error(`scene.json ${r.status}`);
     return r.json();
   }));

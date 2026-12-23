@@ -55,4 +55,7 @@ await sharp(join(renders, '11_denah_atas.png')).webp({ quality: 82 }).toFile(joi
 writeFileSync(join(out, 'scene.json'), JSON.stringify(scene));
 // detect-gpu benchmark data served from our own origin (CSP connect-src 'self', no CDN)
 cpSync(join(root, 'node_modules', '@pmndrs', 'detect-gpu', 'dist', 'benchmarks'), join(root, 'public', 'benchmarks'), { recursive: true });
+execFileSync(process.execPath, [join(root, 'scripts', 'repair-ground-lightmap.mjs')], { stdio: 'inherit' });
+execFileSync(process.execPath, [join(root, 'scripts', 'tidy-house.mjs')], { stdio: 'inherit' });
 console.log('scene.json written');
+console.log('assets changed: raise ASSET_VERSION in src/features/scene/assets.ts');

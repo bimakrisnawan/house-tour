@@ -20,5 +20,3 @@ export async function detect(): Promise<Detected> {
     return { tier: touch ? 1 : 2, gpu: '', mobile: touch }; // benchmark data unreachable: a safe middle
   }
 }
-
-export const DPR_MAX: Record<Tier, number> = { 0: 0.75, 1: 1, 2: 1.5, 3: 2 };

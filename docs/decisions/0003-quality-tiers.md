@@ -26,6 +26,9 @@ What a tier changes (as built): DPR cap 0.75 / 1 / 1.5 / 2; GLB texture cap 1024
 Only the tier's files are downloaded (one renovated-house GLB 4.8-5.3 MB + its lightmaps). The whole deployment must stay under 100 MB
 (`scripts/check-budget.mjs` fails the build otherwise).
 
+Changed 2026-12-23: the monitor only steps down (below 40 fps: render scale, then on "Otomatis" the tier). Stepping
+back up and switching bloom on and off at runtime were visible as pulsing sharpness and colour.
+
 ## Consequences
 
 The tier logic is a pure function in `src/core/quality.ts` with unit tests; the monitor only feeds it numbers.

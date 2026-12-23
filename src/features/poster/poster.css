@@ -1,24 +1,20 @@
 .poster { position: fixed; inset: 0; z-index: 10; transition: opacity 600ms ease; }
 .poster.is-leaving { opacity: 0; pointer-events: none; }
 .poster-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.poster-note { position: absolute; right: 24px; top: 24px; }
-/* the card sits right, over lawn and side wall: the gate the copy talks about stays visible */
-.poster-card { position: absolute; right: 48px; bottom: 48px; width: min(560px, calc(100vw - 96px)); padding: 28px; display: grid; gap: 16px; }
-.poster-card h1 { margin: 0; font-size: clamp(44px, 4.45vw, 66px); line-height: 0.96; letter-spacing: -0.035em; font-weight: 600; }
-/* measured in IBM Plex Sans 600: each line is ~7.3 x font size, so 66 px fits the 504 px text column (4.1x body) */
-.poster-card h1 .nowrap { white-space: nowrap; }
-.poster-lead { margin: 0; font-size: 16px; line-height: 1.5; color: var(--graphite); }
-.poster-card .btn-primary { justify-self: start; }
-.poster-status { margin: 0; font-size: 13px; color: var(--graphite); min-height: 1lh; }
+/* one strip along the bottom: the house stays in full view, and the strip sits on the empty road */
+.poster-card { position: absolute; left: 20px; right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); max-width: 1120px; margin-inline: auto; padding: 20px 20px 20px 28px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 40px; }
+.poster-card h1 { margin: 0; font-size: clamp(28px, 2.6vw, 38px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; }
+.poster-lead { margin: 6px 0 0; color: var(--graphite); max-width: 62ch; }
+.poster-note { margin: 10px 0 0; font-size: 12px; color: var(--graphite); }
+.poster-go { display: grid; gap: 8px; justify-items: stretch; min-width: 220px; }
+.poster-go .btn-primary { position: relative; overflow: hidden; min-height: 56px; }
+.poster-go .btn-primary::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: calc(var(--done, 0) * 1%); background: var(--accent); transition: width 200ms ease; }
+.poster-status { margin: 0; font-size: 13px; line-height: 1.4; color: var(--graphite); text-align: center; max-width: 34ch; }
 .poster-status:empty { display: none; }
-.poster-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--graphite); border-top: 1px solid var(--hair); padding-top: 12px; }
 
-@media (max-width: 600px) {
-  .poster-img { object-position: 62% center; }
-  .poster-note { left: 12px; right: auto; top: 16px; }
-  .poster-card { left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: auto; padding: 18px; }
-  .poster-card h1 { font-size: clamp(40px, 12.8vw, 50px); } /* 3.6x the 14 px lead at 390 px; wraps to four lines */
-  .poster-card h1 .nowrap { white-space: normal; }
-  .poster-lead { font-size: 14px; }
-  .poster-card .btn-primary { justify-self: stretch; }
+@media (max-width: 860px) {
+  .poster-img { object-position: 42% center; }
+  .poster-card { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); grid-template-columns: 1fr; padding: 18px; gap: 16px; }
+  .poster-card h1 { font-size: 28px; }
 }
+@media (max-height: 560px) and (orientation: landscape) { .poster-card { padding: 12px 12px 12px 18px; grid-template-columns: 1fr auto; } .poster-note { display: none; } }

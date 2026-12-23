@@ -21,6 +21,8 @@ export function initAudio(on: boolean) {
   // some browsers still start suspended; any later tap or key resumes it
   const resume = () => { if (ctx?.state === 'suspended') void ctx.resume(); };
   window.addEventListener('pointerdown', resume); window.addEventListener('keydown', resume);
+  // a tab in the background goes quiet
+  document.addEventListener('visibilitychange', () => { void (document.hidden ? ctx?.suspend() : ctx?.resume()); });
   master = ctx.createGain();
   master.gain.value = muted ? 0 : 1;
   master.connect(ctx.destination);

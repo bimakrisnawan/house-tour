@@ -2,9 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FACTS } from './facts';
 import { centimetres, roomSize } from './format';
-import { planToWorld, worldToPlan } from './plan';
+import { mapHeading, planToWorld, worldToMap, worldToPlan } from './plan';
 import { startTier, stepTier } from './quality';
-import { HOUSE, ROOMS, insideHouse, pushOutOfHouse, roomAt } from './rooms';
+import { ENTRY, HOUSE, ROOMS, ROUTE, insideHouse, nextStop, pushOutOfHouse, roomAt } from './rooms';
 import { daylight, formatHour } from './time';
 
 describe('format', () => {
@@ -34,6 +34,17 @@ describe('rooms', () => {
   it('finds the room at each room centre', () => {
     for (const r of ROOMS) expect(roomAt(r.x, r.z)?.id).toBe(r.id);
   });
+  it('takes the nearest room in the opening between two', () => expect(roomAt(14, -12.65)?.id).toBe('dapur'));
+  it('lands every jump inside the room it names', () => {
+    for (const r of ROOMS) expect(roomAt(ENTRY[r.id][0], ENTRY[r.id][1])?.id).toBe(r.id);
+  });
+  it('walks the next / previous buttons through every room and back to the street', () => {
+    expect([...ROUTE].sort()).toEqual(ROOMS.map((r) => r.id).sort());
+    let at = nextStop(null, 1); const seen = [at];
+    while (at) { at = nextStop(at, 1); seen.push(at); }
+    expect(seen).toEqual([...ROUTE, null]);
+    expect(nextStop(null, -1)).toBe(ROUTE.at(-1));
+  });
   it('is outside every room on the street', () => expect(roomAt(11.9, 3.5)).toBeNull());
   it('has a fact sheet for every room', () => {
     for (const r of ROOMS) expect(FACTS[r.id].length).toBeGreaterThan(2);
@@ -56,6 +67,12 @@ describe('plan mapping', () => {
     expect(x).toBeCloseTo(14.2, 5);
     expect(z).toBeCloseTo(-6.35, 5);
   });
+  it('stands upright: into the house is up, the right-hand side stays right', () => {
+    const [gx, gy] = worldToMap(11.9, 0); const [ix, iy] = worldToMap(11.9, -8);
+    expect(ix).toBeCloseTo(gx, 5); expect(iy).toBeLessThan(gy);
+    expect(worldToMap(15, -8)[0]).toBeGreaterThan(ix);
+    expect(mapHeading(0, -1)).toBeCloseTo(-Math.PI / 2, 5); // facing the house points up
+  });
 });
 
 describe('time of day', () => {
@@ -77,7 +94,8 @@ describe.runIf(existsSync(DENAH))('rooms match denah.json', () => {
     teras: 'Teras', carport: 'Carport', tamu: 'R. Tamu', makan: 'R. Makan', k2: 'Kamar 2',
     wc: 'KM/WC', k1: 'Kamar 1', dapur: 'Dapur', jemur: 'R. Jemur',
   };
-  const denah = JSON.parse(readFileSync(DENAH, 'utf8'));
+  // describe bodies run even when skipped: without the Blender folder there is nothing to read
+  const denah = existsSync(DENAH) ? JSON.parse(readFileSync(DENAH, 'utf8')) : {};
   it.each(ROOMS.map((r) => [r.id, r] as const))('%s', (id, r) => {
     const d = denah[NAMES[id]];
     expect({ w: r.w, d: r.d }).toEqual({ w: d.w, d: d.d });

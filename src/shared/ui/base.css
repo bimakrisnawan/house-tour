@@ -36,10 +36,6 @@ kbd {
 }
 .btn-primary:disabled { opacity: 0.6; cursor: progress; }
 
-/* pointer type decides which hints show (a touch laptop shows both) */
-@media (hover: none), (pointer: coarse) { .desk-only { display: none !important; } }
-@media (hover: hover) and (pointer: fine) { .touch-only { display: none !important; } }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

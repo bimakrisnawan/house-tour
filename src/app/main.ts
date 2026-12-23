@@ -28,7 +28,10 @@ enter.addEventListener('click', async () => {
   try {
     const { mountTour } = await import('./tour');
     let loading = true; // later loads (old house, panoramas) must not write onto the fading poster
-    await mountTour(document.getElementById('app')!, (msg) => { if (loading) status.textContent = msg; });
+    await mountTour(document.getElementById('app')!, (percent) => {
+      if (!loading) return;
+      status.textContent = t.loadingPct(percent); enter.style.setProperty('--done', String(percent));
+    });
     loading = false;
     status.textContent = '';
     const poster = document.getElementById('poster')!;
@@ -40,7 +43,7 @@ enter.addEventListener('click', async () => {
     console.error(err);
     const noWebgl = err instanceof Error && err.message === t.noWebgl;
     status.textContent = noWebgl ? t.noWebgl : t.loadFailed;
-    enter.textContent = t.retry;
+    enter.textContent = t.retry; enter.style.removeProperty('--done');
     enter.disabled = noWebgl; // retrying cannot fix a missing WebGL
     failed = true;
   }

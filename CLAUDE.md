@@ -4,10 +4,10 @@ Interactive first-person web tour of the renovated house modelled in `D:\10. Pro
 (`rumah_renovasi_v3.blend`). Blender-side work (fixes, UV2, lightmap bake, GLB export scripts) stays in the
 Blender folder; only exported assets land in this project.
 
-Status (2026-10-26): **complete, v1.0.** Gates 1-3 passed; all build slices done; verify.mjs all automatic
-checks pass; independent critique: see "Visual proof and critique" below.
+Status (2026-12-23): **v1.1**, UI and controls rebuilt at the owner's request (house design unchanged); v1.0 was
+complete on 2026-10-26. The critique below was of v1.0; the v1.1 UI has not had an independent review.
 
-Gate 3 picked: **V2 "Denah pemandu"** as the base (floor plan card with "you are here" + view cone, mode rail),
+Gate 3 picked (v1.0): **V2 "Denah pemandu"** as the base (floor plan card with "you are here" + view cone, mode rail),
 plus V3's fact sheet ("kop gambar") on room click / I and dimension lines in the measure tool.
 
 ## Stack
@@ -31,12 +31,37 @@ deploy:              vercel --prod (owner; Hobby plan)
 ```
 
 ## Features (as built)
-Walk (WASD/joystick, collision, footsteps), fly outside the house only (F; pushed out of the house body),
-interactions with prompt + sound (gate 2 panels, front door, K1/K2 swing doors, WC sliding door, living-room and
+Look by dragging, walk by clicking the floor (or WASD, arrows, joystick; collision, footsteps); no pointer lock.
+White dots mark usable things nearby; click, tap or E uses them. First-visit guide of four steps that advance by
+doing. Previous / next room buttons. Upright plan (street at the bottom, forward = up) with you-are-here, view cone
+and jumps. One dock for all tools, one panel slot (never two panels at once). Fly outside the house only (F).
+Interactions with prompt + sound (gate 2 panels, front door, K1/K2 swing doors, WC sliding door, living-room and
 K1 blinds, K2 curtains, 3 ACs with louvre + hum, TV shows the hero render, washing-machine door, ceiling lamps),
-10 lamp switches + time slider 12.00-20.00 (baked light groups), plan card with you-are-here, view cone and
-teleport, room fact sheets, measure tool, before/after (old house, lazy-loaded), photo mode (PNG download),
-synthesised ambience (wind, birds by day, crickets at night), graphics menu (auto/4 tiers) with FPS adaptation.
+10 lamp switches + time slider 12.00-20.00 (baked light groups), room fact sheets, measure tool with preview,
+before/after (old house, lazy-loaded), photo mode (PNG download), synthesised ambience, quality menu (auto/4 tiers).
+
+House corrections (2026-12-23, owner's request; the .blend does NOT have them, `scripts/tidy-house.mjs` applies them to
+every export, run by build-assets.mjs): sofa cushions on the seat, no ferns in the paving (also painted out of
+denah.webp), soil visible in the planter, pot under the living-room tree, hollow washbasin and kitchen sink, K2 switch
+beside the handle, three ceiling lamps against the ceiling, handle stand-offs, cups/board/shelves touching, garden
+trees 30 cm lower, living-room carpet on top of the tiles (it lay 2 mm under them; also in denah.webp). It finds pieces by material and position and stops with an error when the export changed.
+
+Light rendering without a lower quality (GPU time per 1080p frame, this PC: 11-17 ms before, 3-8 ms after):
+- `scene/mix.ts`: the 6 lightmaps per atlas are added up once into one half-float texture, again only when a lamp or the
+  time changes. Devices without EXT_color_buffer_* fall back to the old per-pixel sum.
+- `quality/still.ts`: a frame that would look the same is not drawn (standing still: 2 per second). Anything new that
+  moves in the scene must be added to `needsFrame()`, or call `useStore.setState({})`.
+- 202k -> 139k triangles: only pieces under a millimetre and pebbles nobody can see.
+
+Rendering traps (each was a visible bug):
+- The canvas must be opaque (`opaqueRenderer` in tour.tsx; three ignores `alpha: false`), or the page shows through leaves.
+- Cut-out leaves are alpha-tested, not blended; curtains write depth and draw before glass.
+- Mesh compression rounds heights (about 5 cm outdoors): coplanar faces flicker. `scene/parts.ts` gives every flat
+  face a fixed depth order; lawn and glass get polygonOffset; `M_galvalum` is single-sided.
+- The ground lightmap comes out of the bake with a black rectangle: `scripts/repair-ground-lightmap.mjs` fixes it
+  (run by build-assets.mjs). Raise `ASSET_VERSION` (scene/assets.ts) when files in public/assets change.
+- The quality tier is deferred *inside* the canvas (`World` in tour.tsx); outside it the scene goes black on a change.
+- `prepare()` must run once per loaded model (StrictMode runs memos twice).
 
 Not built (honest): drawers and kitchen cabinets do not open (their fronts are not separate geometry in the
 .blend); lamps in the old house; mirrors reflect the panorama, not the live scene.
@@ -49,7 +74,7 @@ Not built (honest): drawers and kitchen cabinets do not open (their fronts are n
   the already-AgX sky; fixed with linear sky output), "Halaman" title on the lot fact sheet (now "Rumah"),
   stale "Memuat rumah… 0%" under the fading poster (fixed), phone rail labels 10 px (now 12 px), plan invited
   jumps in before mode (zones disabled there). Not re-reviewed after these fixes; verify.mjs passes.
-- Known limits stated in the UI: the old house has only flat colours and no floor plan in the source files.
+- Known limits stated in the UI: the old house has no floor plan in the source files (it also has only flat colours).
 
 ## Placeholders
 None in the shipped UI. Room facts are planned values from `blender/rumah/catatan_loop.md` (labelled "ukuran rencana").
